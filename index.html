@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Corte Láser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f0f;
+      --surface: #181818;
+      --surface2: #222222;
+      --border: rgba(255,255,255,0.08);
+      --border-active: rgba(255,255,255,0.2);
+      --text: #f0ece4;
+      --muted: #888;
+      --accent: #e8ff47;
+      --accent2: #ff6b35;
+      --blue: #4a9eff;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      background: rgba(15,15,15,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -0.02em;
+    }
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-icon svg { width: 18px; height: 18px; }
+    .logo span { color: var(--accent); }
+    .header-badge {
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    /* Main layout */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .page-title span { color: var(--accent); }
+    .page-subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 2rem;
+    }
+
+    /* Section card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Material buttons */
+    .mat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media(max-width: 560px) { .mat-grid { grid-template-columns: 1fr; } }
+
+    .mat-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: left;
+    }
+    .mat-btn:hover { border-color: var(--border-active); background: #2a2a2a; }
+    .mat-btn.active {
+      background: rgba(232,255,71,0.08);
+      border-color: var(--accent);
+    }
+    .mat-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .mat-btn.active .mat-name { color: var(--accent); }
+    .mat-density { font-size: 12px; color: var(--muted); }
+
+    /* Form grid */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    @media(max-width: 560px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+    .field input, .field select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+    .field input::placeholder { color: var(--muted); font-size: 13px; }
+    input[type=number]::-webkit-inner-spin-button { opacity: 0.4; }
+    select option { background: #1e1e1e; }
+
+    /* Pierce section */
+    .pierce-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      transition: all 0.15s;
+    }
+    .pierce-item.active { border-color: rgba(232,255,71,0.3); background: rgba(232,255,71,0.04); }
+
+    .pierce-check {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .pierce-info { flex: 1; }
+    .pierce-label { font-size: 13px; font-weight: 500; color: var(--text); }
+    .pierce-item.inactive .pierce-label { color: var(--muted); }
+    .pierce-desc { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .pierce-time {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(232,255,71,0.1);
+      padding: 5px 12px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .pierce-item.inactive .pierce-time { color: var(--muted); background: var(--surface); }
+
+    /* Speed info bar */
+    .speed-bar {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+      line-height: 1.8;
+    }
+    .speed-bar strong { color: var(--text); font-weight: 500; }
+
+    /* Divider */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+    /* Results */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+    .result-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .result-item.accent {
+      background: rgba(232,255,71,0.07);
+      border-color: rgba(232,255,71,0.25);
+    }
+    .result-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .result-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .result-item.accent .result-val { color: var(--accent); }
+    .result-unit { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0f0f0f" stroke-width="2.5" stroke-linecap="round">
+        <path d="M12 2L4 6v6c0 5 3.5 9.7 8 11 4.5-1.3 8-6 8-11V6L12 2z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </div>
+    Corte <span>Láser</span>
+  </div>
+  <div class="header-badge">Calculadora de costos</div>
+</header>
+
+<main>
+  <h1 class="page-title">Cotización de<br><span>Corte Láser</span></h1>
+  <p class="page-subtitle">Calcula peso, tiempo y costo de tu operación de corte en segundos.</p>
+
+  <!-- Material -->
+  <div class="card">
+    <div class="card-title">Material</div>
+    <div class="mat-grid" id="mat-grid">
+      <div class="mat-btn active" onclick="selectMat('inox')" id="btn-inox">
+        <div class="mat-name">Acero inoxidable</div>
+        <div class="mat-density">7.93 g/cm³</div>
+      </div>
+      <div class="mat-btn" onclick="selectMat('carbon')" id="btn-carbon">
+        <div class="mat-name">Acero al carbón</div>
+        <div class="mat-density">7.85 g/cm³</div>
+      </div>
+      <div class="mat-btn" onclick="selectMat('alum')" id="btn-alum">
+        <div class="mat-name">Aluminio</div>
+        <div class="mat-density">2.70 g/cm³</div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px" class="grid3">
+      <div class="field">
+        <label>Espesor (mm)</label>
+        <input type="number" id="thickness" min="0.5" max="50" step="0.5" value="3" oninput="recalc()">
+      </div>
+      <div class="field">
+        <label>Área por pieza (cm²)</label>
+        <input type="number" id="area" min="0" step="1" value="100" oninput="recalc()">
+      </div>
+      <div class="field">
+        <label>Cantidad de piezas</label>
+        <input type="number" id="qty" min="1" value="1" oninput="recalc()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Parámetros de corte -->
+  <div class="card">
+    <div class="card-title">Parámetros de corte</div>
+    <div class="grid2">
+      <div class="field">
+        <label>Perímetro total de corte (mm)</label>
+        <input type="number" id="perimeter" min="0" step="1" value="400" oninput="recalc()">
+      </div>
+      <div class="field">
+        <label>Velocidad de corte (mm/min)</label>
+        <input type="number" id="speed" min="1" step="10" placeholder="Auto según material" oninput="recalc()">
+      </div>
+    </div>
+    <div class="speed-bar" id="speed-bar">Selecciona material para ver velocidades sugeridas.</div>
+
+    <hr class="divider">
+    <div class="card-title" style="margin-bottom:10px">Pierce points — duración por perforación</div>
+    <div id="pierce-list"></div>
+  </div>
+
+  <!-- Costos -->
+  <div class="card">
+    <div class="card-title">Costos de operación</div>
+    <div class="grid2">
+      <div class="field">
+        <label>Costo por hora de corte (MXN/hr)</label>
+        <input type="number" id="cost_hr" min="0" step="50" value="1200" oninput="recalc()">
+      </div>
+      <div class="field">
+        <label>Costo por kg de material (MXN/kg)</label>
+        <input type="number" id="cost_kg" min="0" step="5" value="80" oninput="recalc()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Resultados -->
+  <div class="card">
+    <div class="card-title">Resultados</div>
+    <div class="results-grid">
+      <div class="result-item">
+        <div class="result-label">Peso total</div>
+        <div class="result-val" id="r-weight">—</div>
+        <div class="result-unit">kg</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">Tiempo de corte</div>
+        <div class="result-val" id="r-cut-time">—</div>
+        <div class="result-unit">minutos</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">Tiempo de pierce</div>
+        <div class="result-val" id="r-pierce-time">—</div>
+        <div class="result-unit">segundos</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">Tiempo total</div>
+        <div class="result-val" id="r-total-time">—</div>
+        <div class="result-unit">minutos</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">Costo material</div>
+        <div class="result-val" id="r-mat-cost">—</div>
+        <div class="result-unit">MXN</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">Costo de corte</div>
+        <div class="result-val" id="r-cut-cost">—</div>
+        <div class="result-unit">MXN</div>
+      </div>
+      <div class="result-item accent">
+        <div class="result-label">Costo total</div>
+        <div class="result-val" id="r-total-cost">—</div>
+        <div class="result-unit">MXN</div>
+      </div>
+      <div class="result-item accent">
+        <div class="result-label">Costo por pieza</div>
+        <div class="result-val" id="r-unit-cost">—</div>
+        <div class="result-unit">MXN / pieza</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Calculadora de Corte Láser &nbsp;·&nbsp; Todos los precios en MXN
+</footer>
+
+<script>
+const MATERIALS = {
+  inox:   { label: 'Acero inoxidable', density: 7.93 },
+  carbon: { label: 'Acero al carbón',  density: 7.85 },
+  alum:   { label: 'Aluminio',         density: 2.70 },
+};
+
+const SPEEDS = {
+  inox:   { 1:3000, 2:2200, 3:1500, 4:1100, 5:800,  6:600,  8:400, 10:280, 12:200 },
+  carbon: { 1:4000, 2:3200, 3:2500, 4:2000, 5:1600, 6:1200, 8:800, 10:600, 12:400 },
+  alum:   { 1:5000, 2:4000, 3:3200, 4:2400, 5:1800, 6:1400, 8:900, 10:650, 12:450 },
+};
+
+const PIERCE_PARAMS = [
+  { id:'p1', label:'Pierce 1 — bajo',  desc:'Perforación de baja energía, acero delgado',
+    times:{ inox:{1:0.1,2:0.2,3:0.3,4:0.5,5:0.7,6:1.0,8:1.5,10:2.0,12:2.5}, carbon:{1:0.1,2:0.15,3:0.25,4:0.4,5:0.6,6:0.8,8:1.2,10:1.8,12:2.2}, alum:{1:0.05,2:0.1,3:0.15,4:0.25,5:0.4,6:0.6,8:1.0,10:1.5,12:2.0} }},
+  { id:'p2', label:'Pierce 2 — medio', desc:'Perforación estándar, uso general',
+    times:{ inox:{1:0.2,2:0.4,3:0.6,4:0.9,5:1.3,6:1.8,8:2.5,10:3.5,12:4.5}, carbon:{1:0.2,2:0.3,3:0.5,4:0.7,5:1.0,6:1.4,8:2.0,10:3.0,12:3.8}, alum:{1:0.1,2:0.2,3:0.3,4:0.5,5:0.7,6:1.0,8:1.6,10:2.4,12:3.2} }},
+  { id:'p3', label:'Pierce 3 — alto',  desc:'Perforación de alta energía, material grueso',
+    times:{ inox:{1:0.4,2:0.8,3:1.2,4:1.8,5:2.5,6:3.5,8:5.0,10:7.0,12:9.0}, carbon:{1:0.3,2:0.6,3:1.0,4:1.5,5:2.0,6:2.8,8:4.0,10:6.0,12:7.5}, alum:{1:0.2,2:0.4,3:0.6,4:1.0,5:1.4,6:2.0,8:3.2,10:4.8,12:6.4} }},
+];
+
+let currentMat = 'inox';
+let pierceActive = { p1: false, p2: true, p3: false };
+
+function interp(table, v) {
+  const keys = Object.keys(table).map(Number).sort((a,b)=>a-b);
+  if (v <= keys[0]) return table[keys[0]];
+  if (v >= keys[keys.length-1]) return table[keys[keys.length-1]];
+  for (let i=0; i<keys.length-1; i++) {
+    if (v >= keys[i] && v <= keys[i+1]) {
+      const t = (v-keys[i])/(keys[i+1]-keys[i]);
+      return table[keys[i]] + t*(table[keys[i+1]]-table[keys[i]]);
+    }
+  }
+  return table[keys[0]];
+}
+
+function selectMat(mat) {
+  currentMat = mat;
+  ['inox','carbon','alum'].forEach(m => document.getElementById('btn-'+m).classList.remove('active'));
+  document.getElementById('btn-'+mat).classList.add('active');
+  document.getElementById('speed').value = '';
+  recalc();
+}
+
+function buildPierceList() {
+  const espesor = parseFloat(document.getElementById('thickness').value) || 3;
+  const container = document.getElementById('pierce-list');
+  container.innerHTML = '';
+  PIERCE_PARAMS.forEach(p => {
+    const t = interp(p.times[currentMat], espesor);
+    const isActive = pierceActive[p.id];
+    const div = document.createElement('div');
+    div.className = 'pierce-item' + (isActive ? ' active' : ' inactive');
+    div.innerHTML = `
+      <input type="checkbox" class="pierce-check" ${isActive?'checked':''} onchange="togglePierce('${p.id}',this.checked)">
+      <div class="pierce-info">
+        <div class="pierce-label">${p.label}</div>
+        <div class="pierce-desc">${p.desc}</div>
+      </div>
+      <div class="pierce-time">${t.toFixed(2)} seg</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function togglePierce(id, val) {
+  pierceActive[id] = val;
+  recalc();
+}
+
+function recalc() {
+  const mat = MATERIALS[currentMat];
+  const espesor = parseFloat(document.getElementById('thickness').value) || 0;
+  const area = parseFloat(document.getElementById('area').value) || 0;
+  const qty = parseInt(document.getElementById('qty').value) || 1;
+  const perimeter = parseFloat(document.getElementById('perimeter').value) || 0;
+  const cost_hr = parseFloat(document.getElementById('cost_hr').value) || 0;
+  const cost_kg = parseFloat(document.getElementById('cost_kg').value) || 0;
+
+  const sugSpeed = interp(SPEEDS[currentMat], espesor);
+  const speedEl = document.getElementById('speed');
+  speedEl.placeholder = Math.round(sugSpeed) + ' mm/min (sugerido)';
+  const speed = parseFloat(speedEl.value) || sugSpeed;
+
+  const thickRef = [1,2,3,4,5,6,8,10,12];
+  const speedList = thickRef.map(t => `<strong>${t}mm</strong>: ${SPEEDS[currentMat][t]}`).join(' &nbsp;·&nbsp; ');
+  document.getElementById('speed-bar').innerHTML = `<strong>${mat.label}</strong> &nbsp;|&nbsp; ${speedList} mm/min`;
+
+  buildPierceList();
+
+  let pierceTimeSeg = 0;
+  PIERCE_PARAMS.forEach(p => {
+    if (pierceActive[p.id]) pierceTimeSeg += interp(p.times[currentMat], espesor);
+  });
+  pierceTimeSeg *= qty;
+
+  const volCm3 = (area * (espesor/10)) * qty;
+  const peso = (volCm3 * mat.density) / 1000;
+  const cutTimeMins = (perimeter * qty) / speed;
+  const pierceTimeMins = pierceTimeSeg / 60;
+  const totalTimeMins = cutTimeMins + pierceTimeMins;
+  const cutCost = (totalTimeMins / 60) * cost_hr;
+  const matCost = peso * cost_kg;
+  const totalCost = cutCost + matCost;
+  const unitCost = qty > 0 ? totalCost / qty : 0;
+
+  document.getElementById('r-weight').textContent = peso.toFixed(3);
+  document.getElementById('r-cut-time').textContent = cutTimeMins.toFixed(2);
+  document.getElementById('r-pierce-time').textContent = pierceTimeSeg.toFixed(2);
+  document.getElementById('r-total-time').textContent = totalTimeMins.toFixed(2);
+  document.getElementById('r-mat-cost').textContent = '$' + matCost.toFixed(2);
+  document.getElementById('r-cut-cost').textContent = '$' + cutCost.toFixed(2);
+  document.getElementById('r-total-cost').textContent = '$' + totalCost.toFixed(2);
+  document.getElementById('r-unit-cost').textContent = '$' + unitCost.toFixed(2);
+}
+
+recalc();
+</script>
+</body>
+</html>
