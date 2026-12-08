@@ -143,7 +143,7 @@
     /* FOOTER */
     footer { text-align: center; padding: 2rem; font-size: 12px; color: var(--muted); border-top: 1.5px solid var(--border); background: var(--white); }
     footer img { height: 28px; vertical-align: middle; margin-right: 8px; opacity: 0.7; }
-  </style>
+  button{padding:9px 14px;border:1px solid var(--blue-border);border-radius:8px;background:var(--blue-pale);color:var(--blue-dark);cursor:pointer} #items p,#history p{padding:8px 0;border-bottom:1px solid var(--border)} @media(max-width:560px){header{padding:0 10px}.header-laser{display:none}} </style>
 </head>
 <body>
 
@@ -157,7 +157,7 @@
 
 <div class="hero">
   <h1>Calculadora de Corte Láser</h1>
-  <p>MAF Automation — Costos precisos para acero y aluminio</p>
+  <p>MAF Automation — Estimación industrial — validar parámetros antes de cotizar</p>
 </div>
 
 <main>
@@ -193,8 +193,8 @@
   <div class="card">
     <div class="card-title">Dimensiones y cantidad</div>
     <div class="grid3">
-      <div class="field"><label>Perímetro de corte (mm)</label><input type="number" id="perimeter" value="400" oninput="recalc()"></div>
-      <div class="field"><label>Área por pieza (cm²)</label><input type="number" id="area" value="100" oninput="recalc()"></div>
+      <div class="field"><label>Longitud total de corte por pieza (mm)</label><input type="number" id="perimeter" value="400" oninput="recalc()"></div>
+      <div class="field"><label>Área neta por pieza (cm²)</label><input type="number" id="area" value="100" oninput="recalc()"></div>
       <div class="field"><label>Cantidad de piezas</label><input type="number" id="qty" value="1" min="1" oninput="recalc()"></div>
     </div>
     <hr class="divider">
@@ -205,13 +205,13 @@
   <div class="card">
     <div class="card-title">Costos de operación</div>
     <div class="grid2">
-      <div class="field"><label>Costo por hora de corte (MXN/hr)</label><input type="number" id="cost_hr" value="1200" oninput="recalc()"></div>
+      <div class="field"><label>Costo interno por hora (MXN/hr)</label><input type="number" id="cost_hr" value="2800" oninput="recalc()"></div>
       <div class="field"><label>Costo por kg de material (MXN/kg)</label><input type="number" id="cost_kg" value="80" oninput="recalc()"></div>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title">Resultados</div>
+    <div class="card-title">Parámetros comerciales (valores iniciales ilustrativos)</div><div class="grid3"><div class="field"><label for="pierce_count">Perforaciones por pieza</label><input type="number" id="pierce_count" value="1" step="any" oninput="recalc()"></div><div class="field"><label for="yield">Aprovechamiento (%)</label><input type="number" id="yield" value="75" step="any" oninput="recalc()"></div><div class="field"><label for="factor">Factor de tiempo</label><input type="number" id="factor" value="1.2" step="any" oninput="recalc()"></div><div class="field"><label for="setup">Preparación por partida (min)</label><input type="number" id="setup" value="10" step="any" oninput="recalc()"></div><div class="field"><label for="extra">Costos adicionales (MXN)</label><input type="number" id="extra" value="0" step="any" oninput="recalc()"></div><div class="field"><label for="margin">Margen bruto (%)</label><input type="number" id="margin" value="30" step="any" oninput="recalc()"></div><div class="field"><label for="minimum">Mínimo comercial por partida (MXN)</label><input type="number" id="minimum" value="0" step="any" oninput="recalc()"></div><div class="field"><label for="tax">IVA (%)</label><input type="number" id="tax" value="16" step="any" oninput="recalc()"></div></div><p id="error" role="alert" style="color:#b91c1c"></p></div><div class="card"><div class="card-title">Resultados</div>
     <div class="results-grid">
       <div class="r-card"><div class="r-label">Peso total</div><div class="r-val" id="r-weight">—</div><div class="r-unit">kg</div></div>
       <div class="r-card"><div class="r-label">Tiempo corte</div><div class="r-val" id="r-cut">—</div><div class="r-unit">min</div></div>
@@ -219,23 +219,27 @@
       <div class="r-card"><div class="r-label">Tiempo total</div><div class="r-val" id="r-total-t">—</div><div class="r-unit">min</div></div>
       <div class="r-card"><div class="r-label">Costo material</div><div class="r-val" id="r-mat">—</div><div class="r-unit">MXN</div></div>
       <div class="r-card"><div class="r-label">Costo corte</div><div class="r-val" id="r-cut-c">—</div><div class="r-unit">MXN</div></div>
-      <div class="r-card hi"><div class="r-label">Costo total</div><div class="r-val" id="r-total">—</div><div class="r-unit">MXN</div></div>
-      <div class="r-card hi"><div class="r-label">Por pieza</div><div class="r-val" id="r-unit">—</div><div class="r-unit">MXN / pieza</div></div>
+      <div class="r-card hi"><div class="r-label">Costo interno total</div><div class="r-val" id="r-total">—</div><div class="r-unit">MXN</div></div>
+      <div class="r-card"><div class="r-label">Material consumido (kg)</div><div class="r-val" id="r-consumed">—</div></div><div class="r-card hi"><div class="r-label">Venta sin IVA</div><div class="r-val" id="r-sale">—</div></div><div class="r-card"><div class="r-label">Venta con IVA</div><div class="r-val" id="r-tax">—</div></div><div class="r-card hi"><div class="r-label">Venta por pieza sin IVA</div><div class="r-val" id="r-unit">—</div><div class="r-unit">MXN / pieza</div></div>
     </div>
   </div>
 
+<div class="card"><div class="card-title">Cotización y producción</div><div class="grid3"><div class="field"><label>Cliente</label><input id="client"></div><div class="field"><label>Proyecto / folio</label><input id="folio"></div><div class="field"><label>Descripción de partida</label><input id="description"></div></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="addItem()">Agregar partida</button><button onclick="saveQuote()">Guardar localmente</button><button onclick="printQuote()">Imprimir / PDF</button><button onclick="exportCSV()">Exportar CSV</button><button onclick="clearQuote()">Nueva cotización</button></div><div id="items"></div><div id="history"></div><p>Los datos se guardan únicamente en este navegador. No es una base compartida.</p></div>
+<div class="card"><div class="card-title">Nesting rectangular preliminar</div><div class="grid3"><div class="field"><label>Ancho lámina (mm)</label><input type="number" id="sheetW" value="1220"></div><div class="field"><label>Largo lámina (mm)</label><input type="number" id="sheetH" value="2440"></div><div class="field"><label>Ancho pieza (mm)</label><input type="number" id="partW" value="100"></div><div class="field"><label>Largo pieza (mm)</label><input type="number" id="partH" value="100"></div><div class="field"><label>Separación (mm)</label><input type="number" id="gap" value="3"></div><div class="field"><label>Margen de borde (mm)</label><input type="number" id="edge" value="10"></div></div><button onclick="nest()">Estimar acomodo</button><p id="nestResult"></p></div>
+<div class="card"><div class="card-title">Importación DXF preliminar</div><input type="file" id="dxf" accept=".dxf"><select id="dxfUnit"><option value="1">mm</option><option value="25.4">pulgadas</option><option value="10">cm</option></select><button onclick="importDXF()">Analizar DXF</button><p id="dxfResult"></p></div>
 </main>
 
 <footer>
   <img src="LOGO_MAF_AUTOMATION.jpg" alt="MAF Automation"> MAF Automation &nbsp;·&nbsp; Calculadora de Corte Láser &nbsp;·&nbsp; Todos los precios en MXN
 </footer>
 
+<script src="calculator.js"></script>
 <script>
 const DENSITY = { AI: 7.93, AC: 7.85, AL: 2.70 };
 const PRESETS = [
   { mat:'AI', name:'1/4"',    mm:6.35,   spd:1900,  p1:150,  p2:1100, p3:null },
   { mat:'AI', name:'1/4" B',  mm:6.35,   spd:300,   p1:300,  p2:600,  p3:null },
-  { mat:'AI', name:'1/8"',    mm:6.35,   spd:3500,  p1:650,  p2:null, p3:null },
+  { mat:'AI', name:'1/8"',    mm:3.175,   spd:3500,  p1:650,  p2:null, p3:null },
   { mat:'AI', name:'3/8"',    mm:9.525,  spd:550,   p1:650,  p2:1500, p3:null },
   { mat:'AI', name:'3/16"',   mm:4.7625, spd:4400,  p1:150,  p2:1100, p3:null },
   { mat:'AI', name:'C18',     mm:1.21,   spd:25000, p1:null, p2:null, p3:null },
@@ -243,13 +247,13 @@ const PRESETS = [
   { mat:'AI', name:'C24',     mm:0.55,   spd:13000, p1:null, p2:null, p3:null },
   { mat:'AI', name:'C16 txt', mm:1.58,   spd:18000, p1:null, p2:null, p3:null },
   { mat:'AC', name:'1/4"',    mm:6.35,   spd:1700,  p1:1250, p2:null, p3:null },
-  { mat:'AC', name:'1/8"',    mm:3.125,  spd:4000,  p1:null, p2:null, p3:null },
+  { mat:'AC', name:'1/8"',    mm:3.175,  spd:4000,  p1:null, p2:null, p3:null },
   { mat:'AC', name:'3/16"',   mm:4.7625, spd:3000,  p1:550,  p2:null, p3:null },
   { mat:'AC', name:'C16',     mm:1.58,   spd:15000, p1:null, p2:null, p3:null },
   { mat:'AC', name:'C12',     mm:2.7,    spd:5500,  p1:null, p2:null, p3:null },
   { mat:'AC', name:'C14',     mm:2.0,    spd:11000, p1:null, p2:null, p3:null },
   { mat:'AC', name:'3/4"',    mm:19.05,  spd:400,   p1:1800, p2:2000, p3:2500 },
-  { mat:'AC', name:'5/8"',    mm:16.0,   spd:650,   p1:1700, p2:1500, p3:200  },
+  { mat:'AC', name:'5/8"',    mm:15.875,   spd:650,   p1:1700, p2:1500, p3:200  },
   { mat:'AC', name:'3/8"',    mm:9.525,  spd:1400,  p1:1700, p2:1300, p3:null },
   { mat:'AL', name:'1/4"',    mm:6.35,   spd:1000,  p1:150,  p2:250,  p3:300  },
 ];
@@ -286,14 +290,14 @@ function renderPresets() {
 function toggleManual() {
   const sec = document.getElementById('manual-sec');
   sec.classList.toggle('show');
-  if (sec.classList.contains('show')) { selectedKey = null; renderPresets(); }
+  if (sec.classList.contains('show')) { selectedKey = null; renderPresets(); applyManual(); }
 }
 
 function applyManual() {
   const thick = parseFloat(document.getElementById('m-thick').value);
   const spd = parseFloat(document.getElementById('m-speed').value);
   const name = document.getElementById('m-name').value || 'Manual';
-  if (!thick || !spd) { currentParams = null; updatePreview(); recalc(); return; }
+  if (!(thick > 0) || !(spd > 0)) { currentParams = null; renderPierces(); updatePreview(); recalc(); return; }
   currentParams = { mat: currentMat, name, mm: thick, spd,
     p1: parseFloat(document.getElementById('m-p1').value) || null,
     p2: parseFloat(document.getElementById('m-p2').value) || null,
@@ -306,7 +310,7 @@ function updatePreview() {
   if (!currentParams) { el.innerHTML = '<span style="color:#b0b8cc;font-weight:400">Selecciona un espesor para ver los parámetros cargados.</span>'; return; }
   const p = currentParams;
   const spdD = p.spd >= 1000 ? (p.spd/1000).toFixed(2)+' m/min' : p.spd+' mm/min';
-  let h = `Perfil: <span>${p.name}</span> &nbsp;|&nbsp; Espesor: <span>${p.mm} mm</span> &nbsp;|&nbsp; Velocidad: <span>${spdD}</span>`;
+  let h = `Perfil: <span>${String(p.name).replace(/[&<>"\x27]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\x27":"&#39;"}[c]))}</span> &nbsp;|&nbsp; Espesor: <span>${p.mm} mm</span> &nbsp;|&nbsp; Velocidad: <span>${spdD}</span>`;
   if (p.p1) h += ` &nbsp;|&nbsp; P1: <span>${p.p1} ms</span>`;
   if (p.p2) h += ` &nbsp;|&nbsp; P2: <span>${p.p2} ms</span>`;
   if (p.p3) h += ` &nbsp;|&nbsp; P3: <span>${p.p3} ms</span>`;
@@ -334,36 +338,25 @@ function renderPierces() {
 
 function togglePierce(id, val) { pierceActive[id] = val; renderPierces(); recalc(); }
 
-function recalc() {
-  if (!currentParams) { ['r-weight','r-cut','r-pierce','r-total-t','r-mat','r-cut-c','r-total','r-unit'].forEach(id => document.getElementById(id).textContent = '—'); return; }
-  const density = DENSITY[currentMat];
-  const thick = currentParams.mm;
-  const spd = currentParams.spd;
-  const perimeter = parseFloat(document.getElementById('perimeter').value) || 0;
-  const area = parseFloat(document.getElementById('area').value) || 0;
-  const qty = parseInt(document.getElementById('qty').value) || 1;
-  const cost_hr = parseFloat(document.getElementById('cost_hr').value) || 0;
-  const cost_kg = parseFloat(document.getElementById('cost_kg').value) || 0;
-  const volCm3 = (area * (thick/10)) * qty;
-  const peso = (volCm3 * density) / 1000;
-  const cutTimeMins = (perimeter * qty) / spd;
-  let pierceTimeSeg = 0;
-  ['p1','p2','p3'].forEach(pid => { if (pierceActive[pid] && currentParams[pid]) pierceTimeSeg += (currentParams[pid]/1000)*qty; });
-  const totalTimeMins = cutTimeMins + (pierceTimeSeg/60);
-  const cutCost = (totalTimeMins/60)*cost_hr;
-  const matCost = peso*cost_kg;
-  const totalCost = cutCost+matCost;
-  document.getElementById('r-weight').textContent = peso.toFixed(3);
-  document.getElementById('r-cut').textContent = cutTimeMins.toFixed(2);
-  document.getElementById('r-pierce').textContent = pierceTimeSeg.toFixed(2);
-  document.getElementById('r-total-t').textContent = totalTimeMins.toFixed(2);
-  document.getElementById('r-mat').textContent = '$'+matCost.toFixed(2);
-  document.getElementById('r-cut-c').textContent = '$'+cutCost.toFixed(2);
-  document.getElementById('r-total').textContent = '$'+totalCost.toFixed(2);
-  document.getElementById('r-unit').textContent = '$'+(qty>0?totalCost/qty:0).toFixed(2);
+let lastResult=null;
+function readNumber(id){const v=document.getElementById(id).value;return v.trim()===""?NaN:Number(v);}
+function recalc(){
+ const ids=['r-weight','r-cut','r-pierce','r-total-t','r-mat','r-cut-c','r-total','r-unit','r-consumed','r-sale','r-tax'];
+ const error=document.getElementById('error');lastResult=null;
+ try{
+ if(!currentParams)throw Error("Selecciona un perfil válido");
+ const stages=['p1','p2','p3'].filter(k=>pierceActive[k]&&currentParams[k]!=null).map(k=>currentParams[k]);
+ if(stages.some(v=>!Number.isFinite(v)||v<0))throw Error("Tiempo de perforación inválido");
+ const p={material:currentMat,thickness:currentParams.mm,area:readNumber('area'),length:readNumber('perimeter'),quantity:readNumber('qty'),speed:currentParams.spd,pierces:readNumber('pierce_count'),pierceSeconds:stages.reduce((a,b)=>a+b,0)/1000,kgCost:readNumber('cost_kg'),hourCost:readNumber('cost_hr'),yieldPct:readNumber('yield'),factor:readNumber('factor'),setup:readNumber('setup'),extra:readNumber('extra'),margin:readNumber('margin'),minimum:readNumber('minimum'),tax:readNumber('tax')};
+ const r=MAF.calculate(p);lastResult={p,r};error.textContent=stages.length?'':'Sin tiempo de perforación definido: confirmar con CAM.';
+ const values=[r.weight.toFixed(3),r.cut.toFixed(2),(r.pierce*60).toFixed(2),r.time.toFixed(2),money(r.material),money(r.machine),money(r.cost),money(r.unit),r.consumed.toFixed(3),money(r.sale),money(r.total)];
+ ids.forEach((id,i)=>document.getElementById(id).textContent=values[i]);
+ }catch(e){ids.forEach(id=>document.getElementById(id).textContent='—');error.textContent=e.message;}
 }
-
+function money(x){return x.toLocaleString('es-MX',{style:'currency',currency:'MXN'});}
 renderPresets(); renderPierces(); updatePreview(); recalc();
 </script>
+<script src="quotes.js"></script>
+<script src="dxf-parser.js"></script>
 </body>
 </html>
